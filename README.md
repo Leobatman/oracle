@@ -45,13 +45,43 @@ O documento de conceito completo está em [`docs/CONCEPT.md`](docs/CONCEPT.md).
 
 ## Quickstart
 
+### Linux / macOS (bash)
+
 ```bash
-git clone <url-do-repo> oracle && cd oracle
+git clone https://github.com/Leobatman/oracle.git oracle && cd oracle
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
 # Roda o cenário de laboratório (offline, CVEs fictícios CVE-2099-*)
 make demo
+```
+
+### Windows (PowerShell, ex.: terminal do VS Code)
+
+```powershell
+git clone https://github.com/Leobatman/oracle.git oracle; cd oracle
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1      # o prompt passa a mostrar (.venv)
+python -m pip install -e ".[dev]"
+
+# Roda o cenário de laboratório (offline). O `make` costuma não existir no Windows:
+oracle analyze --nmap samples/lab-nmap.xml --nuclei samples/lab-nuclei.jsonl `
+  --context samples/lab-context.json --offline-intel samples/lab-intel.json
+```
+
+- Se o `Activate.ps1` for bloqueado pela Execution Policy, chame o Python do venv direto
+  (`.\.venv\Scripts\python.exe -m pytest`) em vez de ativar.
+- Para salvar o relatório, use **`-o relatorio.md`**. No Windows PowerShell 5.1, o
+  redirecionamento `> relatorio.md` regrava a saída em UTF-16 e corrompe acentos e símbolos.
+- Equivalente do `make test`: `pytest --cov=oracle --cov-report=term-missing`.
+- Equivalente do `make lint`, parando na primeira falha. Usa `$LASTEXITCODE` em vez de `&&`,
+  que não existe no Windows PowerShell 5.1; funciona também no PowerShell 7:
+
+```powershell
+ruff check src tests
+if ($LASTEXITCODE -eq 0) { ruff format --check src tests }
+if ($LASTEXITCODE -eq 0) { mypy src }
+if ($LASTEXITCODE -eq 0) { "Lint OK" } else { "Lint FALHOU (código $LASTEXITCODE)" }
 ```
 
 Saída (resumida):
@@ -72,7 +102,10 @@ que faz backport de patches. O ORACLE não afirma o risco; marca **INCONCLUSIVE*
 ```bash
 oracle analyze --nmap scan.xml --nuclei nuclei.jsonl --context ctx.json -o relatorio.md
 # NVD sem API key tem rate limit baixo: export ORACLE_NVD_API_KEY=...
+# (PowerShell: $env:ORACLE_NVD_API_KEY = "...")
 ```
+
+Os arquivos JSON (`--context`, `--offline-intel`) são lidos como UTF-8, com ou sem BOM.
 
 `ctx.json` informa o que o scanner não sabe:
 

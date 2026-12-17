@@ -7,13 +7,13 @@ from oracle.intelligence.sources import IntelAggregator, StaticIntel
 
 
 def test_api_full_flow(samples, monkeypatch):
-    intel_data = json.loads((samples / "lab-intel.json").read_text())
+    intel_data = json.loads((samples / "lab-intel.json").read_text(encoding="utf-8"))
     monkeypatch.setattr(main, "intel_factory", lambda: IntelAggregator([StaticIntel(intel_data)]))
     client = TestClient(main.app)
 
     assert client.get("/health").json()["status"] == "ok"
 
-    context = json.loads((samples / "lab-context.json").read_text())
+    context = json.loads((samples / "lab-context.json").read_text(encoding="utf-8"))
     aid = client.post("/api/v1/assessments", json={"name": "lab", "asset_context": context}).json()[
         "id"
     ]
