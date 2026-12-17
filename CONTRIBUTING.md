@@ -2,11 +2,32 @@
 
 ## Setup
 
+Linux / macOS (bash):
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 make test lint
 ```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+pytest --cov=oracle --cov-report=term-missing
+if ($LASTEXITCODE -eq 0) { ruff check src tests }
+if ($LASTEXITCODE -eq 0) { ruff format --check src tests }
+if ($LASTEXITCODE -eq 0) { mypy src }
+if ($LASTEXITCODE -eq 0) { "Testes e lint OK" } else { "FALHOU (código $LASTEXITCODE)" }
+```
+
+Cada etapa só roda se a anterior terminou com sucesso (`$LASTEXITCODE` = 0). Não use `;` para
+encadear: o PowerShell segue executando após uma falha. O `&&` não existe no Windows PowerShell 5.1.
+
+O CI roda em Linux (Python 3.11–3.13) e em Windows (Python 3.13). Veja o README para
+detalhes de PowerShell (Execution Policy, `-o` em vez de `>`).
 
 ## Fluxo
 
@@ -26,3 +47,5 @@ make test lint
 4. **Mudou peso ou limiar? Atualize o ADR 0002** e os testes que dependem dele.
 5. **Nada de dados reais de clientes ou alvos** no repositório. Use `samples/` com CVEs `CVE-2099-*`.
 6. Decisões de arquitetura relevantes viram um ADR em `docs/adr/`.
+7. **Leitura e escrita de texto sempre com `encoding` explícito** (`read_text(encoding="utf-8")`).
+   Sem isso, o Python usa a codificação do SO (cp1252 no Windows) e quebra com acentos.

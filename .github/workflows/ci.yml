@@ -27,3 +27,26 @@ jobs:
       - run: pytest --cov=oracle --cov-report=term-missing
       - name: Demo do laboratório
         run: make demo
+
+  # Reproduz o ambiente dos desenvolvedores: Windows (codificação padrão cp1252) e
+  # PowerShell. Lint e mypy não dependem do SO e já rodam no job acima.
+  test-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest --cov=oracle --cov-report=term-missing
+      - name: Demo do laboratório (PowerShell, stdout em pipe)
+        run: >-
+          oracle analyze
+          --nmap samples/lab-nmap.xml
+          --nuclei samples/lab-nuclei.jsonl
+          --context samples/lab-context.json
+          --offline-intel samples/lab-intel.json

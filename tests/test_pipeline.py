@@ -48,11 +48,14 @@ def test_classification_is_reproducible(lab_pipeline, samples):
     from oracle.pipeline import Pipeline
 
     def run():
-        intel = IntelAggregator([StaticIntel(json.loads((samples / "lab-intel.json").read_text()))])
+        intel_raw = (samples / "lab-intel.json").read_text(encoding="utf-8")
+        intel = IntelAggregator([StaticIntel(json.loads(intel_raw))])
         p = Pipeline(intel)
         p.ingest("nmap", (samples / "lab-nmap.xml").read_bytes())
         p.ingest("nuclei", (samples / "lab-nuclei.jsonl").read_bytes())
-        p.apply_asset_context(json.loads((samples / "lab-context.json").read_text()))
+        p.apply_asset_context(
+            json.loads((samples / "lab-context.json").read_text(encoding="utf-8"))
+        )
         return [(r.cve, r.level, r.score) for r in p.analyze().assessments]
 
     assert run() == run()
