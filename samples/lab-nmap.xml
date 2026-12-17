@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cenário de laboratório FICTÍCIO. CVE-2099-* não existem. -->
+<nmaprun scanner="nmap" args="nmap -sV --script vulners -oX lab-nmap.xml 10.10.0.0/24" version="7.95">
+  <host>
+    <status state="up"/>
+    <address addr="10.10.0.10" addrtype="ipv4"/>
+    <hostnames><hostname name="web01.lab.local" type="PTR"/></hostnames>
+    <os><osmatch name="Linux 5.X" accuracy="95"/></os>
+    <ports>
+      <port protocol="tcp" portid="443">
+        <state state="open"/>
+        <service name="https" product="Apache httpd" version="2.4.49" method="probed" conf="10">
+          <cpe>cpe:/a:apache:http_server:2.4.49</cpe>
+        </service>
+        <script id="vulners" output="cpe:/a:apache:http_server:2.4.49:&#10;  CVE-2099-1001  9.8  https://vulners.com/cve/CVE-2099-1001"/>
+      </port>
+    </ports>
+  </host>
+  <host>
+    <status state="up"/>
+    <address addr="10.10.0.20" addrtype="ipv4"/>
+    <hostnames><hostname name="bastion.lab.local" type="PTR"/></hostnames>
+    <os><osmatch name="Ubuntu 20.04" accuracy="98"/></os>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open"/>
+        <service name="ssh" product="OpenSSH" version="8.2p1 Ubuntu 4ubuntu0.11" method="probed" conf="10">
+          <cpe>cpe:/a:openbsd:openssh:8.2p1</cpe>
+        </service>
+        <script id="vulners" output="cpe:/a:openbsd:openssh:8.2p1:&#10;  CVE-2099-2002  8.1  https://vulners.com/cve/CVE-2099-2002"/>
+      </port>
+    </ports>
+  </host>
+  <host>
+    <status state="up"/>
+    <address addr="10.10.0.30" addrtype="ipv4"/>
+    <hostnames><hostname name="intranet.lab.local" type="PTR"/></hostnames>
+    <ports>
+      <port protocol="tcp" portid="8080">
+        <state state="open"/>
+        <service name="http" product="Jetty" version="9.4.40" method="probed" conf="8"/>
+      </port>
+    </ports>
+  </host>
+  <host>
+    <status state="down"/>
+    <address addr="10.10.0.99" addrtype="ipv4"/>
+  </host>
+</nmaprun>

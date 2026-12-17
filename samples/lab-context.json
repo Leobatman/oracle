@@ -1,0 +1,5 @@
+{
+  "10.10.0.10": { "criticality": "CRITICAL", "exposure": "INTERNET", "environment": "prod" },
+  "10.10.0.20": { "criticality": "HIGH", "exposure": "DMZ", "environment": "prod" },
+  "10.10.0.30": { "criticality": "MEDIUM", "exposure": "INTERNAL", "environment": "staging" }
+}
